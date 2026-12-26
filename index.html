@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RXGUARD AI</title>
+<meta name="claude:search" content="RXGUARD AI adalah aplikasi belajar farmasi untuk berlatih mengidentifikasi Drug-Related Problems pada pasien fiktif. Pengguna membuka kasus, memilih masalah obat, membaca analisis berbasis aturan, dan mengerjakan kuis. Tampilan seperti software farmasi klinis, navy dan teal.">
+<style>
+:root{--navy:#0b2545;--navy2:#13315c;--teal:#0f766e;--teal2:#14a39a;--mint:#e3f4f2;--bg:#f3f6f9;--card:#fff;--ink:#14213d;--mut:#566379;--line:#dbe3ec;--red:#b4232a;--redbg:#fdecec;--amb:#8a5a00;--ambbg:#fff4d6;--grn:#146c43;--grnbg:#e4f5ea;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;background:var(--bg);color:var(--ink)}
+h1{font-size:1.45rem;line-height:1.25;letter-spacing:-.01em}h2{font-size:1.12rem;margin-bottom:8px}h3{font-size:1rem}
+a{color:var(--teal);word-break:break-word}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal2);outline-offset:2px}
+.side{position:fixed;inset:0 auto 0 0;width:232px;background:var(--navy);color:#fff;padding:20px 12px;display:flex;flex-direction:column;gap:4px;z-index:5}
+.brand{display:flex;gap:10px;align-items:center;padding:0 8px 18px;border-bottom:1px solid #ffffff22;margin-bottom:10px}
+.brand b{display:block;letter-spacing:.06em}.brand small{display:block;font-size:11px;color:#a9d9d5;line-height:1.3}
+.nav a{display:flex;gap:11px;align-items:center;color:#cbd7ea;text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:500}
+.nav a:hover{background:#ffffff12}.nav a.on{background:var(--teal);color:#fff}
+.nav svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.side .foot{margin-top:auto;font-size:11.5px;color:#9fb0ca;padding:8px}
+.top{margin-left:232px;background:var(--card);border-bottom:1px solid var(--line);padding:9px 28px;font-size:12.5px;color:var(--mut);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tag{display:inline-block;font:600 11px/1 var(--mono);padding:5px 7px;border-radius:4px;background:var(--mint);color:var(--teal)}
+main{margin-left:232px;padding:24px 28px 60px;max-width:1280px}
+.head{margin-bottom:18px}.head p{color:var(--mut);max-width:70ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px;min-width:0}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-bottom:14px}.grid>.card{margin:0}
+.hero{background:linear-gradient(120deg,var(--navy),var(--navy2) 60%,#0f5f66);color:#fff;border-radius:14px;padding:24px;margin-bottom:14px}
+.hero p{color:#cfe0f2;max-width:62ch;margin:8px 0 16px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:14px}
+.stat{background:var(--card);padding:14px 16px}.stat b{display:block;font:700 1.55rem var(--mono);color:var(--navy)}.stat span{font-size:12.5px;color:var(--mut)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:8px 16px;border-radius:8px;border:1px solid var(--teal);background:var(--teal);color:#fff;font-weight:600;cursor:pointer;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}.btn.alt{background:transparent;color:var(--teal)}.hero .btn.alt{color:#fff;border-color:#ffffff77}.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bar{height:8px;background:#e6ecf3;border-radius:9px;overflow:hidden;margin:5px 0 12px}.bar i{display:block;height:100%;background:var(--teal2)}
+.pid{display:flex;gap:12px;align-items:center}
+.pid .no{flex:none;width:46px;height:46px;border-radius:10px;background:var(--navy);color:#fff;display:grid;place-items:center;font:700 13px var(--mono)}
+.mut{color:var(--mut);font-size:13.5px}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:20px;background:#eef2f7;color:var(--navy2)}
+.A{background:var(--grnbg);color:var(--grn)}.B{background:var(--ambbg);color:var(--amb)}.C{background:var(--redbg);color:var(--red)}
+.sev{border-left:4px solid var(--teal2)}.sev.h{border-left-color:var(--red)}.sev.m{border-left-color:#d99a00}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font-size:12px;color:var(--mut);font-weight:600;border-bottom:2px solid var(--line);padding:6px 8px}td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.scroll{overflow-x:auto}
+dl{display:grid;grid-template-columns:130px 1fr;gap:6px 12px}dt{color:var(--mut);font-size:13px}
+.opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--card);cursor:pointer}
+.opt input{width:18px;height:18px;margin-top:2px;accent-color:var(--teal);flex:none}
+.opt.ok{background:var(--grnbg);border-color:var(--grn)}.opt.no{background:var(--redbg);border-color:var(--red)}.opt.miss{background:var(--ambbg);border-color:#d99a00}
+select,input[type=number]{border:1px solid #b9c6d6;border-radius:8px;padding:8px 10px;background:#fff;min-height:42px;max-width:100%}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.tabs button{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:7px 14px;cursor:pointer;font-weight:500}.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.drug{display:grid;grid-template-columns:1fr 100px 90px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.drug label{display:flex;gap:9px;align-items:center}.drug input[type=checkbox]{width:18px;height:18px;accent-color:var(--teal);flex:none}.drug input[type=number]{width:100%}
+.three h3{font-size:.95rem;margin-bottom:6px}.three ul,ul.pl{padding-left:18px}.three li,ul.pl li{margin-bottom:5px}
+.note{background:var(--mint);border:1px solid #bfe3df;border-radius:10px;padding:12px 14px;font-size:13.5px;margin-bottom:14px}
+.warn{background:var(--ambbg);border-color:#ecd48f}
+@media (max-width:860px){
+.side{inset:auto 0 0 0;width:auto;height:64px;flex-direction:row;padding:4px;gap:0}
+.brand,.side .foot{display:none}
+.side .nav{display:grid;grid-template-columns:repeat(6,1fr);width:100%}
+.nav a{flex-direction:column;gap:2px;padding:6px 0;font-size:10.5px;justify-content:center}
+.top,main{margin-left:0}.top{padding:9px 16px}main{padding:16px 14px 90px}
+.stats{grid-template-columns:repeat(2,1fr)}dl{grid-template-columns:1fr}dt{margin-top:6px}
+.drug{grid-template-columns:1fr 80px 64px}
+table.meds thead{display:none}table.meds tr{display:block;border-bottom:1px solid var(--line);padding:6px 0}table.meds td{display:block;border:0;padding:1px 0}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<aside class="side">
+  <div class="brand">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M17 2l13 5v9c0 8-5.500 13.500-13 16C9.500 29.500 4 24 4 16V7z" fill="#14a39a"/><path d="M14.500 10h5v5h5v5h-5v5h-5v-5h-5v-5h5z" fill="#fff"/></svg>
+    <div><b>RXGUARD AI</b><small>Smart Medication Safety Learning System</small></div>
+  </div>
+  <nav class="nav" id="nav" aria-label="Menu utama"></nav>
+  <div class="foot">Media pembelajaran.<br>Bukan pengganti apoteker.</div>
+</aside>
+<div class="top"><span><b>RXGUARD AI</b> · Simulasi edukasi, semua pasien fiktif</span><span class="tag">MESIN ATURAN LOKAL · TANPA API AI</span></div>
+<main id="app" tabindex="-1"></main>
+<noscript><p style="padding:20px">Aplikasi ini memerlukan JavaScript.</p></noscript>
+<script>
+"use strict";
+/* ===== 1. SUMBER (semua diperiksa 26 Desember 2026) ===== */
+const ACCESS='26 Desember 2026';
+const REFS={
+R1:{org:'Teva Pharmaceuticals USA, Inc. (pelabel). Diterbitkan di DailyMed, U.S. National Library of Medicine',title:'Label: WARFARIN SODIUM tablet. Bagian 7.3 Drugs that Increase Bleeding Risk',date:'Diperbarui 17 Juni 2025',url:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0cbce382-9c88-4f58-ae0f-532a841e8f95',use:'Warfarin + OAINS meningkatkan risiko perdarahan.'},
+R2:{org:'XLCare Pharmaceuticals, Inc. (pengemas; produsen Ascent Pharmaceuticals). DailyMed, U.S. NLM',title:'Label: MELOXICAM tablet. Prescribing Information',date:'Diperbarui 12 Desember 2025',url:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=702a4aa6-a588-48db-9cc5-74ae417f9587',use:'Penggunaan lebih dari satu OAINS, pemantauan perdarahan dengan warfarin, dosis maksimum 15 mg/hari.'},
+R3:{org:'U.S. Food and Drug Administration (FDA)',title:'Don’t Overuse Acetaminophen (Consumer Update)',date:'Halaman daring FDA',url:'https://www.fda.gov/consumers/consumer-updates/dont-overuse-acetaminophen',use:'Batas 4.000 mg/24 jam dari semua produk, risiko kerusakan hati. Berlaku usia 12 tahun ke atas.'},
+R4:{org:'PD-Rx Pharmaceuticals, Inc. (pengemas ulang). DailyMed, U.S. NLM',title:'Label: SIMVASTATIN tablet, film coated. Prescribing Information',date:'Diperbarui 26 Februari 2026',url:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=00896fff-081d-4553-be8c-1999a8a73dda',use:'Kontraindikasi dengan inhibitor kuat CYP3A4 (termasuk klaritromisin), batas 20 mg/hari dengan amlodipin, dosis maksimum, risiko miopati.'},
+R5:{org:'Cardinal Health 107, LLC (pengemas ulang; produsen Lupin). DailyMed, U.S. NLM',title:'Label: LISINOPRIL tablet. Bagian 5.5, 6.1, 7.1, 7.3',date:'Diperbarui 20 Mei 2026',url:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1d0caa63-9ea2-4a97-a23b-900a7c514bc6',use:'Hiperkalemia dengan diuretik hemat kalium atau suplemen kalium, batuk, interaksi dengan OAINS.'},
+R6:{org:'U.S. Food and Drug Administration (FDA)',title:'FDA Drug Safety Communication: FDA revises warnings regarding use of the diabetes medicine metformin in certain patients with reduced kidney function',date:'8 April 2016',url:'https://www.fda.gov/drugs/drug-safety-and-availability/fda-drug-safety-communication-fda-revises-warnings-regarding-use-diabetes-medicine-metformin-certain',use:'Kontraindikasi metformin pada eGFR di bawah 30, penilaian manfaat-risiko bila turun di bawah 45.'},
+R7:{org:'Pharmaceutical Care Network Europe (PCNE) Association',title:'PCNE Classification for Drug-Related Problems V9.1',date:'2020',url:'https://www.pcne.org/upload/files/417_PCNE_classification_V9-1_final.pdf',use:'Kode masalah (P) dan penyebab (C) DRP.'}
+};
+const SHORT={R1:'Label warfarin (DailyMed)',R2:'Label meloxicam (DailyMed)',R3:'FDA: asetaminofen',R4:'Label simvastatin (DailyMed)',R5:'Label lisinopril (DailyMed)',R6:'FDA: metformin (2016)',R7:'PCNE V9.1'};
+
+/* ===== 2. OBAT ===== */
+const DRUGS={
+warfarin:{n:'Warfarin',d:3,f:1},meloxicam:{n:'Meloxicam',d:15,f:1},ibuprofen:{n:'Ibuprofen',d:400,f:3},
+paracetamol:{n:'Paracetamol',d:500,f:3},flu:{n:'Obat flu kombinasi fiktif (paracetamol 500 mg + klorfeniramin)',d:1,f:3,u:'tablet'},
+simvastatin:{n:'Simvastatin',d:20,f:1},amlodipine:{n:'Amlodipin',d:5,f:1},clarithromycin:{n:'Klaritromisin',d:500,f:2},
+lisinopril:{n:'Lisinopril',d:10,f:1},spironolactone:{n:'Spironolakton',d:25,f:1},kcl:{n:'Kalium klorida (suplemen)',d:600,f:1},
+metformin:{n:'Metformin',d:500,f:2},amoxicillin:{n:'Amoksisilin',d:500,f:3},omeprazole:{n:'Omeprazol',d:20,f:1}
+};
+const CAT={int:'Interaksi obat',dup:'Duplikasi terapi',dos:'Masalah dosis / keamanan dosis',eso:'Efek samping potensial'};
+const LV={A:'A · Didukung sumber',B:'B · Dugaan klinis',C:'C · Perlu verifikasi'};
+
+/* ===== 3. MESIN ATURAN (rule-based expert system) =====
+   p = {meds:{id:{d,f}}, age, egfr, sym:[]} */
+const RULES=[
+{id:'war-nsaid',cat:'int',sev:'h',lv:'A',pcne:'P2.1 / C1.3',refs:['R1','R2'],title:'Warfarin + OAINS: risiko perdarahan meningkat',
+ when:p=>p.has('warfarin')&&(p.has('ibuprofen')||p.has('meloxicam')),
+ basis:'Aturan: ada warfarin DAN minimal satu OAINS (ibuprofen atau meloxicam).',
+ fact:['Label warfarin memasukkan OAINS, termasuk ibuprofen, ke dalam obat yang meningkatkan risiko perdarahan.','Label meloxicam meminta pemantauan perdarahan bila dipakai bersama warfarin.'],
+ guess:p=>p.sym.includes('tinja')?['Tinja kehitaman pada kasus ini dapat merupakan tanda perdarahan saluran cerna.']:['Pasien ini mungkin berisiko mengalami perdarahan; belum berarti perdarahan sudah terjadi.'],
+ verify:['Nilai INR, hemoglobin, dan tanda perdarahan.','Riwayat tukak lambung dan lama pemakaian OAINS.'],
+ learn:'Diskusikan mengapa riwayat obat bebas wajib ditanyakan pada pasien pengguna antikoagulan.'},
+{id:'dup-nsaid',cat:'dup',sev:'h',lv:'A',pcne:'P2.1 / C1.4',refs:['R2','R7'],title:'Duplikasi OAINS: meloxicam + ibuprofen',
+ when:p=>p.has('meloxicam')&&p.has('ibuprofen'),
+ basis:'Aturan: dua obat dari golongan OAINS digunakan bersamaan.',
+ fact:['Label meloxicam menyatakan penggunaan bersama OAINS lain tidak dianjurkan karena toksisitas saluran cerna bertambah dengan manfaat tambahan kecil atau tidak ada.'],
+ guess:()=>['Pasien mungkin tidak tahu bahwa obat yang dibeli sendiri segolongan dengan obat resep.'],
+ verify:['Konfirmasi apakah kedua obat benar diminum pada periode yang sama.'],
+ learn:'Latih rekonsiliasi obat: gabungkan resep, obat bebas, dan suplemen dalam satu daftar.'},
+{id:'melox-max',cat:'dos',sev:'h',lv:'A',pcne:'P2.1 / C3.2',refs:['R2'],title:'Dosis meloxicam melebihi 15 mg/hari',
+ when:p=>p.total('meloxicam')>15,basis:'Aturan: total meloxicam harian > 15 mg.',
+ fact:['Label meloxicam menetapkan maksimum 15 mg/hari pada dewasa (7,5 mg/hari pada hemodialisis).'],guess:()=>['Risiko efek samping OAINS kemungkinan meningkat.'],verify:['Cek resep asli, indikasi, dan fungsi ginjal.'],learn:'Hitung dosis harian total, bukan hanya dosis sekali minum.'},
+{id:'eso-nsaid',cat:'eso',sev:'m',lv:'A',pcne:'P2.1',refs:['R2'],title:'OAINS: efek samping saluran cerna (perdarahan, tukak)',
+ when:p=>p.has('meloxicam'),basis:'Aturan: ada meloxicam dalam daftar obat.',
+ fact:['Label meloxicam memperingatkan efek saluran cerna serius (perdarahan, tukak, perforasi), dengan risiko lebih besar pada lansia.'],
+ guess:p=>p.age>=65?['Usia pasien menambah risiko.']:['Besar risiko pada pasien ini belum dapat ditentukan.'],verify:['Keluhan nyeri ulu hati, tinja hitam, dan riwayat tukak.'],learn:'Bedakan efek samping yang mungkin terjadi dan yang sudah terbukti terjadi.'},
+{id:'apap-max',cat:'dos',sev:'h',lv:'A',pcne:'P2.1 / C3.2',refs:['R3'],title:'Total paracetamol melebihi 4.000 mg/24 jam',
+ when:p=>p.apap()>4000,basis:'Aturan: jumlah paracetamol dari SEMUA produk > 4.000 mg/hari.',
+ fact:['FDA membatasi paracetamol (asetaminofen) 4.000 mg per hari dari semua obat.','Kelebihan dosis dapat menimbulkan kerusakan hati berat.'],
+ guess:p=>[`Total pada simulasi ini ${p.apap().toLocaleString('id-ID')} mg/hari bila semua dosis diminum sesuai daftar.`],
+ verify:['Jumlah tablet yang benar-benar diminum dan sejak kapan.','Penyakit hati dan konsumsi alkohol.'],learn:'Selalu baca komposisi produk kombinasi lalu jumlahkan zat aktif yang sama.'},
+{id:'apap-dup',cat:'dup',sev:'h',lv:'A',pcne:'P2.1 / C1.4',refs:['R3','R7'],title:'Duplikasi paracetamol (tunggal + kombinasi)',
+ when:p=>p.has('paracetamol')&&p.has('flu'),basis:'Aturan: paracetamol tunggal DAN produk kombinasi berisi paracetamol.',
+ fact:['FDA mengingatkan bahwa banyak obat flu mengandung paracetamol sehingga dosis dapat bertumpuk.'],guess:()=>['Pasien mungkin menganggap keduanya obat yang berbeda.'],verify:['Lihat kemasan untuk memastikan komposisi.'],learn:'Buat daftar zat aktif, bukan daftar merek.'},
+{id:'ctm',cat:'eso',sev:'m',lv:'C',pcne:'P2.1 (dugaan)',refs:[],title:'Klorfeniramin: kemungkinan mengantuk',
+ when:p=>p.has('flu'),basis:'Aturan: produk kombinasi berisi antihistamin generasi pertama.',
+ fact:[],guess:()=>['Keluhan mengantuk mungkin berkaitan dengan klorfeniramin.'],verify:['Belum ada sumber yang diperiksa untuk klaim ini di aplikasi. Verifikasi pada label produk berizin BPOM atau IONI.','Singkirkan penyebab lain, misalnya demam dan kurang tidur.'],learn:'Cari sendiri sumber resminya lalu bandingkan.'},
+{id:'sim-cla',cat:'int',sev:'h',lv:'A',pcne:'P2.1 / C1.3',refs:['R4'],title:'Simvastatin + klaritromisin: KONTRAINDIKASI',
+ when:p=>p.has('simvastatin')&&p.has('clarithromycin'),basis:'Aturan: simvastatin DAN inhibitor kuat CYP3A4.',
+ fact:['Label simvastatin mengontraindikasikan pemakaian bersama inhibitor kuat CYP3A4, termasuk klaritromisin.','Bila inhibitor tersebut tidak dapat dihindari, label menyatakan simvastatin ditangguhkan selama terapi.','Risiko yang dimaksud adalah miopati dan rabdomiolisis.'],
+ guess:p=>p.sym.includes('otot')?['Nyeri otot pada kasus ini dapat berkaitan dengan peningkatan paparan simvastatin.']:['Paparan simvastatin kemungkinan meningkat.'],
+ verify:['Kadar creatine kinase (CK), fungsi ginjal, dan warna urin.','Tanggal mulai klaritromisin dibandingkan awal keluhan.'],learn:'Jelaskan peran CYP3A4 pada metabolisme simvastatin.'},
+{id:'sim-aml',cat:'dos',sev:'h',lv:'A',pcne:'P2.1 / C3.2',refs:['R4'],title:'Simvastatin > 20 mg/hari bersama amlodipin',
+ when:p=>p.has('amlodipine')&&p.total('simvastatin')>20,basis:'Aturan: ada amlodipin DAN simvastatin > 20 mg/hari.',
+ fact:['Label simvastatin: jangan melebihi simvastatin 20 mg sekali sehari pada pasien yang memakai amlodipin.'],guess:()=>['Risiko miopati kemungkinan lebih tinggi.'],verify:['Keluhan otot dan target terapi lipid.'],learn:'Interaksi tidak selalu kontraindikasi; sebagian membatasi dosis.'},
+{id:'sim-max',cat:'dos',sev:'h',lv:'A',pcne:'P2.1 / C3.2',refs:['R4'],title:'Simvastatin di atas dosis maksimum umum 40 mg/hari',
+ when:p=>p.total('simvastatin')>40,basis:'Aturan: simvastatin > 40 mg/hari.',fact:['Label menetapkan maksimum yang dianjurkan 40 mg sekali sehari; 80 mg dibatasi pada kelompok sangat khusus.'],guess:()=>['Risiko miopati kemungkinan meningkat.'],verify:['Riwayat pemakaian jangka panjang dan toleransi.'],learn:'Pahami pengecualian yang tertulis pada label.'},
+{id:'sim-eso',cat:'eso',sev:'m',lv:'A',pcne:'P2.1',refs:['R4'],title:'Simvastatin: miopati / rabdomiolisis',
+ when:p=>p.has('simvastatin'),basis:'Aturan: ada simvastatin.',fact:['Risiko miopati dipengaruhi antara lain usia ≥65 tahun, gangguan ginjal, obat tertentu, dan dosis lebih tinggi.'],
+ guess:p=>p.sym.includes('otot')?['Keluhan nyeri otot perlu dicurigai terkait statin.']:['Belum ada keluhan yang mengarah pada miopati.'],verify:['CK dan penyebab lain nyeri otot, misalnya aktivitas fisik.'],learn:'Nyeri otot punya banyak penyebab; hubungan dengan obat harus dinilai.'},
+{id:'ace-k',cat:'int',sev:'h',lv:'A',pcne:'P2.1 / C1.3',refs:['R5'],title:'Lisinopril + spironolakton / kalium: risiko hiperkalemia',
+ when:p=>p.has('lisinopril')&&(p.has('spironolactone')||p.has('kcl')),basis:'Aturan: ACE inhibitor DAN diuretik hemat kalium atau suplemen kalium.',
+ fact:['Label lisinopril menyebut diuretik hemat kalium, suplemen kalium, dan pengganti garam berkalium sebagai faktor risiko hiperkalemia.','Label meminta kalium serum dipantau.'],
+ guess:p=>p.sym.includes('lemas')?['Lemas pada kasus ini mungkin terkait kalium tinggi, tetapi belum dapat dipastikan.']:['Kalium serum berpotensi meningkat.'],
+ verify:['Kalium serum, fungsi ginjal, dan EKG bila diindikasikan.','Indikasi kombinasi (misalnya gagal jantung) dapat membenarkan pemakaian dengan pemantauan ketat.'],learn:'Interaksi potensial bisa disengaja secara klinis asalkan dipantau.'},
+{id:'ace-nsaid',cat:'int',sev:'m',lv:'A',pcne:'P2.1 / C1.3',refs:['R5'],title:'Lisinopril + OAINS: fungsi ginjal dan efek antihipertensi',
+ when:p=>p.has('lisinopril')&&(p.has('ibuprofen')||p.has('meloxicam')),basis:'Aturan: ACE inhibitor DAN OAINS.',
+ fact:['Pada lansia, pasien kekurangan cairan, atau gangguan ginjal, OAINS dapat memperburuk fungsi ginjal pada pengguna lisinopril.','OAINS juga dapat mengurangi efek antihipertensi lisinopril.'],
+ guess:()=>['Tekanan darah atau fungsi ginjal pasien mungkin terpengaruh.'],verify:['Kreatinin, eGFR, tekanan darah, frekuensi pemakaian OAINS.'],learn:'Tanyakan obat pereda nyeri yang dipakai "kalau perlu".'},
+{id:'ace-cough',cat:'eso',sev:'m',lv:'A',pcne:'P2.1',refs:['R5'],title:'Lisinopril: batuk',
+ when:p=>p.has('lisinopril'),basis:'Aturan: ada ACE inhibitor.',fact:['Batuk tercantum sebagai reaksi tidak diinginkan lisinopril pada uji klinik hipertensi.'],
+ guess:p=>p.sym.includes('batuk')?['Batuk kering pada kasus ini mungkin disebabkan ACE inhibitor.']:['Belum ada keluhan batuk.'],verify:['Singkirkan infeksi, asma, GERD, dan perburukan gagal jantung.'],learn:'Gunakan hubungan waktu: kapan batuk muncul dibanding awal obat?'},
+{id:'met-ci',cat:'dos',sev:'h',lv:'A',pcne:'P2.1 / C1.1',refs:['R6'],title:'Metformin pada eGFR < 30: KONTRAINDIKASI',
+ when:p=>p.has('metformin')&&p.egfr!==null&&p.egfr<30,basis:'Aturan: metformin DAN eGFR < 30 mL/menit/1,73 m².',
+ fact:['FDA: metformin dikontraindikasikan pada eGFR di bawah 30 mL/menit/1,73 m².','Fungsi ginjal yang menurun meningkatkan risiko asidosis laktat.'],guess:()=>['Metformin kemungkinan terakumulasi.'],verify:['Ulangi eGFR, bedakan gangguan ginjal akut atau kronik.'],learn:'Masalah keamanan dosis dapat berasal dari kondisi organ, bukan jumlah mg.'},
+{id:'met-45',cat:'dos',sev:'m',lv:'A',pcne:'P2.1 / C1.1',refs:['R6'],title:'Metformin pada eGFR 30–44: kaji manfaat dan risiko',
+ when:p=>p.has('metformin')&&p.egfr!==null&&p.egfr>=30&&p.egfr<45,basis:'Aturan: metformin DAN eGFR 30–44.',
+ fact:['FDA meminta penilaian manfaat-risiko bila eGFR pengguna metformin turun di bawah 45.'],guess:()=>['Perlu pemantauan fungsi ginjal lebih sering.'],verify:['Tren eGFR.'],learn:'Perhatikan tren, bukan satu angka.'}
+];
+function patient(meds,o={}){
+ const p={meds,age:o.age??null,egfr:o.egfr??null,sym:o.sym||[]};
+ p.has=id=>id in meds;
+ p.total=id=>p.has(id)?meds[id].d*meds[id].f:0;
+ p.apap=()=>p.total('paracetamol')+p.total('flu')*500;
+ return p;
+}
+const analyze=p=>RULES.filter(r=>r.when(p));
+
+/* ===== 4. KASUS FIKTIF ===== */
+const CASES=[
+{id:'K01',name:'Pak Darma (fiktif)',age:71,sex:'Laki-laki',level:'Menengah',cc:'Nyeri lutut; sejak 3 hari tinja kehitaman dan terasa lemah.',hx:'Fibrilasi atrium (3 tahun), osteoartritis lutut.',data:'Tidak ada hasil INR atau hemoglobin terbaru.',sym:['tinja'],egfr:null,
+ meds:[['warfarin',3,1,'Resep poli jantung'],['meloxicam',15,1,'Resep poli ortopedi'],['ibuprofen',400,3,'Beli sendiri di apotek']],
+ wrong:['Dosis meloxicam melampaui maksimum harian label','Duplikasi antikoagulan']},
+{id:'K02',name:'Sdri. Rani (fiktif)',age:29,sex:'Perempuan',level:'Dasar',cc:'Demam dan pilek 2 hari; mengantuk saat bekerja.',hx:'Tidak ada riwayat penyakit kronis.',data:'Suhu 38,2 °C (data simulasi).',sym:['kantuk'],egfr:null,
+ meds:[['paracetamol',1000,4,'2 tablet 500 mg, 4 kali sehari'],['flu',1,3,'1 tablet, 3 kali sehari (beli sendiri)']],
+ wrong:['Interaksi paracetamol dengan klorfeniramin yang bersifat kontraindikasi','Dosis paracetamol terlalu rendah']},
+{id:'K03',name:'Pak Hadi (fiktif)',age:66,sex:'Laki-laki',level:'Menengah',cc:'Batuk berdahak; nyeri otot paha sejak 2 hari.',hx:'Hipertensi, dislipidemia, bronkitis (baru didiagnosis dalam simulasi).',data:'Belum ada pemeriksaan CK.',sym:['otot'],egfr:null,
+ meds:[['simvastatin',40,1,'Rutin, malam hari'],['amlodipine',10,1,'Rutin'],['clarithromycin',500,2,'Mulai 4 hari lalu']],
+ wrong:['Duplikasi obat antihipertensi','Dosis klaritromisin terlalu rendah']},
+{id:'K04',name:'Ibu Sinta (fiktif)',age:68,sex:'Perempuan',level:'Lanjut',cc:'Batuk kering berminggu-minggu; lemas.',hx:'Hipertensi, gagal jantung.',data:'Kalium serum belum diperiksa.',sym:['batuk','lemas'],egfr:null,
+ meds:[['lisinopril',20,1,'Rutin'],['spironolactone',25,1,'Rutin'],['kcl',600,1,'Suplemen, resep lama'],['ibuprofen',400,2,'Kalau nyeri']],
+ wrong:['Duplikasi ACE inhibitor','Dosis spironolakton pasti terlalu rendah']},
+{id:'K05',name:'Pak Yusuf (fiktif)',age:67,sex:'Laki-laki',level:'Dasar',cc:'Mual dan nafsu makan turun.',hx:'Diabetes melitus tipe 2, penyakit ginjal kronik.',data:'eGFR 26 mL/menit/1,73 m² (angka rekaan untuk simulasi).',sym:['mual'],egfr:26,
+ meds:[['metformin',850,2,'Rutin, sudah 5 tahun']],
+ wrong:['Interaksi metformin dengan makanan yang kontraindikasi','Duplikasi obat antidiabetes']}
+];
+const casePatient=c=>patient(Object.fromEntries(c.meds.map(m=>[m[0],{d:m[1],f:m[2]}])),c);
+const symNote={K03:'Amlodipin dan klaritromisin juga patut dicermati, tetapi aplikasi ini belum memeriksa sumber untuk pasangan tersebut: perlu diverifikasi.',K05:'Mual pada kasus ini belum dapat dikaitkan dengan penyebab tertentu: perlu verifikasi (termasuk kemungkinan efek obat atau penurunan fungsi ginjal).'};
+
+/* ===== 5. KUIS ===== */
+const QUIZ=[
+['Interaksi','Pasien pengguna warfarin membeli ibuprofen. Risiko utama menurut label warfarin?',['Perdarahan meningkat','Hipoglikemia','Batuk kering','Hiperkalemia'],'OAINS termasuk obat yang meningkatkan risiko perdarahan pada pengguna warfarin.','R1'],
+['Duplikasi','Meloxicam dan ibuprofen diminum bersamaan. Masalah yang paling tepat?',['Duplikasi golongan OAINS','Dosis terlalu rendah','Indikasi tidak diobati','Tidak ada masalah'],'Label meloxicam tidak menganjurkan pemakaian bersama OAINS lain.','R2'],
+['Dosis','Batas total paracetamol per 24 jam dari semua produk menurut FDA (usia ≥12 tahun)?',['4.000 mg','6.000 mg','8.000 mg','1.000 mg'],'Semua sumber paracetamol harus dijumlahkan; batasnya 4.000 mg.','R3'],
+['Interaksi','Obat mana yang dikontraindikasikan bersama simvastatin?',['Klaritromisin','Paracetamol','Metformin','Kalium klorida'],'Klaritromisin adalah inhibitor kuat CYP3A4.','R4'],
+['Dosis','Dosis maksimum simvastatin bersama amlodipin menurut label?',['20 mg/hari','40 mg/hari','80 mg/hari','10 mg/minggu'],'Label: jangan melebihi 20 mg sekali sehari.','R4'],
+['Interaksi','Lisinopril bersama spironolakton terutama memerlukan pemantauan?',['Kalium serum','INR','Kadar CK','HbA1c saja'],'Keduanya dapat berkontribusi pada hiperkalemia.','R5'],
+['Efek samping','Keluhan yang tercantum sebagai reaksi tidak diinginkan lisinopril?',['Batuk','Tinja hitam','Mengantuk berat pasti','Nyeri lutut'],'Batuk tercantum pada bagian reaksi tidak diinginkan.','R5'],
+['Dosis','Metformin dikontraindikasikan bila eGFR (mL/menit/1,73 m²)?',['di bawah 30','di bawah 90','di atas 60','di bawah 60'],'FDA menetapkan ambang kontraindikasi eGFR < 30.','R6'],
+['Klasifikasi DRP','Dalam PCNE V9.1, penyebab "duplikasi golongan terapi atau zat aktif yang tidak tepat" berkode?',['C1.4','C3.1','P1.3','P3.2'],'C1.4 berada pada domain pemilihan obat.','R7'],
+['Berpikir kritis','Aplikasi tidak menemukan aturan untuk suatu kombinasi obat. Kesimpulan yang benar?',['Perlu diverifikasi ke sumber lain','Pasti aman','Pasti berbahaya','Dosisnya pasti tepat'],'Basis pengetahuan terbatas; tidak ditemukan bukan berarti tidak ada interaksi.',null]
+];
+
+/* ===== 6. STATE ===== */
+const KEY='rxguard-v1';
+let S={cases:{},quiz:[]};
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.cases&&Array.isArray(v.quiz))S=v}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let free={meds:{},egfr:'',age:''},ui={mode:'case',caseId:'K01',lv:'all',exp:{c:'K01',r:0},quiz:null,pick:{},checked:{},confirmReset:false};
+
+/* ===== 7. TAMPILAN ===== */
+const $=id=>document.getElementById(id), app=$('app');
+const ico={dashboard:'M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-4H3zM13 7h8V3h-8z',kasus:'M9 3h6v3H9zM9 4H5v17h14V4h-4M8 11h8M8 15h6',analisis:'M10 3a7 7 0 100 14 7 7 0 000-14zM21 21l-6-6M7 10h6M10 7v6',penjelasan:'M4 5h16v11H9l-5 4zM8 9h8M8 12h5',kuis:'M4 4h16v16H4zM8 12l3 3 5-6',referensi:'M4 4h7a2 2 0 012 2v14a2 2 0 00-2-2H4zM20 4h-5a2 2 0 00-2 2v14a2 2 0 012-2h5z'};
+const PAGES=[['dashboard','Dashboard'],['kasus','Kasus'],['analisis','Analisis'],['penjelasan','Penjelasan'],['kuis','Kuis'],['referensi','Referensi']];
+$('nav').innerHTML=PAGES.map(([k,l])=>`<a href="#${k}" data-p="${k}"><svg viewBox="0 0 24 24"><path d="${ico[k]}"/></svg>${l}</a>`).join('');
+const head=(t,s)=>`<div class="head"><h1>${t}</h1><p>${s}</p></div>`;
+const refLinks=ids=>ids.length?ids.map(i=>`<a href="#ref-${i}">[${i}] ${SHORT[i]}</a>`).join('<br>'):'<span class="chip C">Belum ada sumber: perlu diverifikasi</span>';
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const medName=id=>DRUGS[id].n;
+const doseText=(id,d,f)=>`${d.toLocaleString('id-ID')} ${DRUGS[id].u||'mg'} × ${f}/hari`;
+
+function finding(r,p){
+ return `<article class="card sev ${r.sev}"><div class="row"><span class="chip ${r.lv}">${LV[r.lv]}</span><span class="chip">PCNE ${r.pcne}</span><span class="chip">${r.sev==='h'?'Prioritas tinggi':'Perlu perhatian'}</span></div>
+ <h3 style="margin:8px 0 4px">${r.title}</h3><p class="mut">${r.basis}</p>
+ ${r.fact.length?`<p style="margin-top:6px">${r.fact[0]}</p>`:`<p style="margin-top:6px">${r.guess(p)[0]}</p>`}
+ <p class="mut" style="margin-top:8px">${refLinks(r.refs)}</p></article>`;
+}
+function results(p){
+ const f=analyze(p);
+ return Object.entries(CAT).map(([k,label])=>{
+  const list=f.filter(r=>r.cat===k);
+  return `<h2 style="margin-top:18px">${label} <span class="chip">${list.length}</span></h2>`+(list.length?list.map(r=>finding(r,p)).join(''):`<div class="note warn">Tidak ada aturan yang cocok di basis pengetahuan. Ini <b>bukan</b> berarti aman. Perlu diverifikasi.</div>`);
+ }).join('');
+}
+
+const V={
+dashboard(){
+ const done=CASES.filter(c=>S.cases[c.id]);
+ const avg=done.length?Math.round(done.reduce((a,c)=>a+S.cases[c.id].score,0)/done.length):null;
+ const best=S.quiz.length?Math.max(...S.quiz.map(q=>q.score)):null;
+ const next=CASES.find(c=>!S.cases[c.id]);
+ const cats=Object.entries(CAT).map(([k,l])=>{
+  let tot=0,hit=0;done.forEach(c=>analyze(casePatient(c)).filter(r=>r.cat===k).forEach(r=>{tot++;if((S.cases[c.id].hits||[]).includes(r.id))hit++}));
+  return `<div><div class="row" style="justify-content:space-between"><span>${l}</span><span class="mut">${tot?`${hit}/${tot} ditemukan`:'belum ada data'}</span></div><div class="bar"><i style="width:${pct(hit,tot)}%"></i></div></div>`}).join('');
+ return `<section class="hero"><h1>Latih ketelitian menemukan Drug-Related Problems</h1><p>Periksa rekam obat pasien fiktif, tentukan masalahnya, lalu bandingkan dengan analisis yang menyertakan sumber dan tingkat kepastian.</p>
+ <div class="row"><a class="btn" href="#kasus-${(next||CASES[0]).id}">${next?(done.length?'Lanjutkan kasus '+next.id:'Mulai kasus '+next.id):'Ulangi kasus K01'}</a><a class="btn alt" href="#kuis">Kerjakan kuis</a></div></section>
+ <div class="stats"><div class="stat"><b>${CASES.length}</b><span>Kasus simulasi</span></div><div class="stat"><b>${done.length}/${CASES.length}</b><span>Kasus dikerjakan</span></div><div class="stat"><b>${avg===null?'–':avg+'%'}</b><span>Rata-rata skor identifikasi</span></div><div class="stat"><b>${best===null?'–':best+'%'}</b><span>Skor kuis terbaik</span></div></div>
+ <div class="grid"><section class="card"><h2>Ketepatan per jenis masalah</h2>${cats}</section>
+ <section class="card"><h2>Alur belajar</h2><ol class="pl" style="padding-left:18px"><li><a href="#kasus">Pilih kasus</a> dan baca rekam pasien.</li><li>Tandai DRP yang Anda temukan.</li><li><a href="#analisis">Buka analisis</a> mesin aturan.</li><li><a href="#penjelasan">Pisahkan fakta, dugaan, dan verifikasi</a>.</li><li><a href="#kuis">Uji diri dengan kuis</a>.</li><li><a href="#referensi">Periksa sumber aslinya</a>.</li></ol></section></div>
+ <section class="card"><h2>Rekap hasil belajar</h2>${done.length||S.quiz.length?`<div class="scroll"><table><thead><tr><th>Aktivitas</th><th>Skor</th><th>Tanggal</th></tr></thead><tbody>${done.map(c=>`<tr><td>Kasus ${c.id}</td><td>${S.cases[c.id].score}%</td><td>${S.cases[c.id].date}</td></tr>`).join('')}${S.quiz.map((q,i)=>`<tr><td>Kuis ke-${i+1}</td><td>${q.score}%</td><td>${q.date}</td></tr>`).join('')}</tbody></table></div><p style="margin-top:12px"><button class="btn alt" data-a="reset">${ui.confirmReset?'Ketuk lagi untuk menghapus':'Hapus riwayat belajar'}</button></p>`:'<p class="mut">Belum ada hasil. Selesaikan satu kasus atau kuis untuk melihat rekap. Data hanya tersimpan di peramban ini.</p>'}</section>
+ <div class="note"><b>Penting:</b> RXGUARD AI adalah media pembelajaran, bukan alat klinis dan bukan pengganti apoteker atau dokter. Jangan gunakan untuk keputusan terapi pasien nyata. "AI" di versi ini berarti sistem pakar berbasis aturan (${RULES.length} aturan); belum ada model AI generatif atau API yang tersambung.</div>`;
+},
+kasus(id){
+ const c=CASES.find(x=>x.id===id);
+ if(!c){
+  const list=CASES.filter(x=>ui.lv==='all'||x.level===ui.lv);
+  return head('Patient Case Simulator','Semua pasien bersifat fiktif. Buka kasus, temukan masalah terkait obat.')+
+  `<div class="tabs">${['all','Dasar','Menengah','Lanjut'].map(l=>`<button data-a="lv" data-v="${l}" class="${ui.lv===l?'on':''}">${l==='all'?'Semua':l}</button>`).join('')}</div>
+  <div class="grid">${list.map(x=>`<article class="card"><div class="pid"><div class="no">${x.id}</div><div><h3>${x.name}</h3><span class="mut">${x.age} tahun · ${x.sex}</span></div></div>
+  <p style="margin:12px 0 6px"><b>Keluhan:</b> ${x.cc}</p><p class="mut"><b>Riwayat:</b> ${x.hx}</p><p class="mut"><b>Obat:</b> ${x.meds.map(m=>medName(m[0])).join(', ')}</p>
+  <div class="row" style="margin-top:12px;justify-content:space-between"><span class="row"><span class="chip">${x.level}</span>${S.cases[x.id]?`<span class="chip A">Skor ${S.cases[x.id].score}%</span>`:''}</span><a class="btn" href="#kasus-${x.id}">Buka detail</a></div></article>`).join('')}</div>`;
+ }
+ const p=casePatient(c), found=analyze(p), opts=options(c), checked=ui.checked[c.id], pick=ui.pick[c.id]||{};
+ return `<p style="margin-bottom:10px"><a href="#kasus">← Semua kasus</a></p>
+ <section class="card"><div class="pid"><div class="no">${c.id}</div><div><h1>${c.name}</h1><span class="mut">${c.age} tahun · ${c.sex} · ${c.level}</span></div></div>
+ <dl style="margin-top:14px"><dt>Keluhan</dt><dd>${c.cc}</dd><dt>Riwayat penyakit</dt><dd>${c.hx}</dd><dt>Data penunjang</dt><dd>${c.data}</dd></dl></section>
+ <section class="card"><h2>Daftar obat</h2><table class="meds"><thead><tr><th>Obat</th><th>Regimen</th><th>Keterangan</th></tr></thead><tbody>${c.meds.map(m=>`<tr><td><b>${medName(m[0])}</b></td><td>${doseText(m[0],m[1],m[2])}</td><td class="mut">${m[3]}</td></tr>`).join('')}</tbody></table></section>
+ <section class="card"><h2>Latihan: tandai DRP yang menurut Anda ada</h2><p class="mut" style="margin-bottom:10px">Bisa lebih dari satu jawaban.</p>
+ ${opts.map((o,i)=>{let cls='',note='';if(checked){if(o.rule&&pick[i]){cls='ok';note='Tepat'}else if(o.rule){cls='miss';note='Terlewat'}else if(pick[i]){cls='no';note='Tidak sesuai aturan kasus ini'}}
+  return `<label class="opt ${cls}"><input type="checkbox" data-a="pick" data-c="${c.id}" data-i="${i}" ${pick[i]?'checked':''} ${checked?'disabled':''}><span>${o.text}${note?`<br><b class="mut">${note}</b>`:''}</span></label>`}).join('')}
+ ${checked?`<p style="margin:8px 0 12px"><b>Skor identifikasi: ${S.cases[c.id].score}%</b> · ${S.cases[c.id].hits.length} dari ${found.length} masalah ditemukan. Pilihan keliru mengurangi skor.</p>
+ ${symNote[c.id]?`<div class="note warn">${symNote[c.id]}</div>`:''}
+ <div class="row"><button class="btn" data-a="open-an" data-v="${c.id}">Buka analisis lengkap</button><button class="btn alt" data-a="open-ex" data-v="${c.id}">Penjelasan</button><button class="btn alt" data-a="retry" data-v="${c.id}">Ulangi</button></div>`
+ :`<div class="row"><button class="btn" data-a="check" data-v="${c.id}">Periksa jawaban</button></div><p class="mut" id="msg" role="status"></p>`}</section>`;
+},
+analisis(){
+ let h=head('Medication Analysis','Analisis berbasis aturan untuk interaksi, duplikasi, dosis, dan efek samping.')+
+ `<div class="tabs"><button data-a="mode" data-v="case" class="${ui.mode==='case'?'on':''}">Dari kasus</button><button data-a="mode" data-v="free" class="${ui.mode==='free'?'on':''}">Susun kombinasi sendiri</button></div>`;
+ const legend=`<div class="note"><b>Tingkat kepastian:</b> <span class="chip A">${LV.A}</span> aturan tertulis pada sumber yang dicantumkan · <span class="chip B">${LV.B}</span> penerapan pada pasien, belum terbukti · <span class="chip C">${LV.C}</span> belum ada sumber memadai. Label A menilai dasar aturan, bukan memastikan kejadian pada pasien.</div>`;
+ if(ui.mode==='case'){
+  const c=CASES.find(x=>x.id===ui.caseId);
+  h+=`<section class="card"><label for="cs">Pilih kasus </label><select id="cs" data-a="case">${CASES.map(x=>`<option value="${x.id}" ${x.id===c.id?'selected':''}>${x.id} · ${x.name}</option>`).join('')}</select><p class="mut" style="margin-top:8px">${c.meds.map(m=>medName(m[0])+' '+doseText(m[0],m[1],m[2])).join(' · ')}</p></section>`;
+  if(!S.cases[c.id]) h+=`<div class="note warn">Anda belum mengerjakan latihan ${c.id}. <a href="#kasus-${c.id}">Coba dulu</a> agar tidak melihat kunci jawaban lebih awal.</div><button class="btn alt" data-a="peek" data-v="${c.id}" ${ui.peek===c.id?'hidden':''}>Tetap tampilkan analisis</button>`;
+  if(S.cases[c.id]||ui.peek===c.id) h+=legend+results(casePatient(c));
+  return h;
+ }
+ h+=`<section class="card"><h2>Pilih obat (simulasi)</h2><div class="drug mut"><span>Obat</span><span>mg/kali</span><span>kali/hari</span></div>
+ ${Object.entries(DRUGS).map(([id,d])=>{const m=free.meds[id];return `<div class="drug"><label><input type="checkbox" data-a="drug" data-v="${id}" ${m?'checked':''}><span>${d.n}</span></label>
+ <input type="number" min="0" inputmode="decimal" aria-label="Dosis ${d.n} (${d.u||'mg'})" data-a="d" data-v="${id}" value="${m?m.d:d.d}" ${m?'':'disabled'}>
+ <input type="number" min="0" inputmode="numeric" aria-label="Frekuensi ${d.n}" data-a="f" data-v="${id}" value="${m?m.f:d.f}" ${m?'':'disabled'}></div>`}).join('')}
+ <p class="mut" style="margin:6px 0">Obat flu kombinasi diisi dalam jumlah tablet.</p>
+ <div class="row" style="margin:10px 0"><label>Usia <input type="number" min="12" max="120" style="width:90px" data-a="age" value="${free.age}"></label><label>eGFR <input type="number" min="0" style="width:120px" data-a="egfr" value="${free.egfr}" placeholder="opsional"></label></div>
+ <div class="row"><button class="btn" data-a="run">Analisis</button><button class="btn alt" data-a="clear">Kosongkan</button></div><p class="mut" id="msg" role="status"></p></section><div id="out">${ui.ran?legend+freeOut():''}</div>`;
+ return h;
+},
+penjelasan(){
+ const c=CASES.find(x=>x.id===ui.exp.c), p=casePatient(c), f=analyze(p), r=f[ui.exp.r]||f[0];
+ const li=a=>a.length?`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`:'<p class="mut">Belum ada fakta bersumber untuk temuan ini. Perlu diverifikasi.</p>';
+ return head('AI Explanation','Penjelasan disusun mesin aturan lokal dari templat yang merujuk sumber. Bukan keluaran model AI generatif.')+
+ `<section class="card"><div class="row"><label for="ec">Kasus</label><select id="ec" data-a="ec">${CASES.map(x=>`<option value="${x.id}" ${x.id===c.id?'selected':''}>${x.id} · ${x.name}</option>`).join('')}</select></div>
+ <p style="margin:10px 0 4px"><label for="er">Temuan</label></p><select id="er" data-a="er" style="width:100%">${f.map((x,i)=>`<option value="${i}" ${x===r?'selected':''}>${x.title}</option>`).join('')}</select></section>
+ <section class="card sev ${r.sev}"><span class="chip ${r.lv}">${LV[r.lv]}</span><h2 style="margin-top:8px">${r.title}</h2><p>Pada ${c.name}, temuan ini muncul karena daftar obat atau data kasus memenuhi kondisi berikut. ${r.basis} Kategorinya <b>${CAT[r.cat].toLowerCase()}</b>.</p></section>
+ <div class="grid three"><section class="card"><h3><span class="chip A">Fakta dari sumber</span></h3>${li(r.fact)}</section><section class="card"><h3><span class="chip B">Dugaan pada kasus</span></h3>${li(r.guess(p))}</section><section class="card"><h3><span class="chip C">Harus diverifikasi</span></h3>${li(r.verify)}</section></div>
+ <section class="card"><h2>Pertanyaan belajar</h2><p>${r.learn}</p></section>
+ <section class="card"><h2>Referensi pendukung</h2><p>${refLinks(r.refs)}</p></section>`;
+},
+kuis(){
+ const q=ui.quiz;
+ if(!q) return head('Learning Quiz',`${QUIZ.length} soal pilihan ganda, skor otomatis, pembahasan langsung.`)+
+  `<section class="card"><button class="btn" data-a="qstart">Mulai kuis</button></section>`+(S.quiz.length?`<section class="card"><h2>Riwayat</h2><table><thead><tr><th>Percobaan</th><th>Skor</th><th>Tanggal</th></tr></thead><tbody>${S.quiz.map((x,i)=>`<tr><td>${i+1}</td><td>${x.score}%</td><td>${x.date}</td></tr>`).join('')}</tbody></table></section>`:'');
+ if(q.done){
+  const right=q.ans.filter(a=>a.ok).length, topics={};
+  q.ans.forEach(a=>{const t=QUIZ[a.q][0];topics[t]=topics[t]||[0,0];topics[t][1]++;if(a.ok)topics[t][0]++});
+  return head('Rekap kuis',`${right} dari ${QUIZ.length} benar · skor ${pct(right,QUIZ.length)}%`)+
+  `<section class="card"><h2>Per topik</h2>${Object.entries(topics).map(([t,[a,b]])=>`<div><div class="row" style="justify-content:space-between"><span>${t}</span><span class="mut">${a}/${b}</span></div><div class="bar"><i style="width:${pct(a,b)}%"></i></div></div>`).join('')}<div class="row"><button class="btn" data-a="qstart">Ulangi kuis</button><a class="btn alt" href="#dashboard">Ke dashboard</a></div></section>
+  ${q.ans.map((a,i)=>{const s=QUIZ[a.q];return `<section class="card sev ${a.ok?'':'h'}"><p><b>${i+1}. ${s[1]}</b></p><p>Jawaban Anda: ${s[2][a.c]} ${a.ok?'✓':'✗'}</p>${a.ok?'':`<p>Kunci: ${s[2][0]}</p>`}<p class="mut">${s[3]}</p></section>`}).join('')}`;
+ }
+ const s=QUIZ[q.order[q.i]], a=q.ans[q.i];
+ return head('Learning Quiz',`Soal ${q.i+1} dari ${QUIZ.length} · ${s[0]}`)+
+ `<div class="bar"><i style="width:${pct(q.i+(a?1:0),QUIZ.length)}%"></i></div><section class="card"><h2>${s[1]}</h2>
+ ${q.opts[q.i].map(k=>`<button class="opt ${a?(k===0?'ok':k===a.c?'no':''):''}" data-a="ans" data-v="${k}" ${a?'disabled':''}>${s[2][k]}${a&&k===0?' ✓':''}${a&&k===a.c&&k!==0?' ✗':''}</button>`).join('')}
+ ${a?`<div class="note" role="status"><b>${a.ok?'Benar.':'Belum tepat.'}</b> ${s[3]} ${s[4]?`<a href="#ref-${s[4]}">[${s[4]}]</a>`:''}</div><button class="btn" data-a="qnext">${q.i+1<QUIZ.length?'Soal berikutnya':'Lihat rekap'}</button>`:''}</section>`;
+},
+referensi(focus){
+ return head('Reference Center',`Sumber yang menjadi dasar aturan. Diperiksa ${ACCESS}; buka tautannya untuk memastikan isi terbaru.`)+
+ `<div class="note warn">Label DailyMed adalah label Amerika Serikat, sebagian dari pengemas ulang. Label produk di Indonesia dapat berbeda: verifikasi pada brosur produk berizin BPOM, PIONAS (pionas.pom.go.id), atau IONI. PIONAS dan IONI disebut sebagai tempat verifikasi, bukan dasar aturan di aplikasi ini.</div>`+
+ Object.entries(REFS).map(([k,r])=>`<article class="card" id="x-${k}" tabindex="-1" style="${focus===k?'border:2px solid var(--teal)':''}"><div class="row"><span class="tag">${k}</span><span class="mut">${r.date}</span></div><h3 style="margin:8px 0 4px">${r.title}</h3><p class="mut">${r.org}</p><p style="margin:6px 0">Dipakai untuk: ${r.use}</p><p><a href="${r.url}" target="_blank" rel="noopener">${r.url}</a></p><p class="mut">Diakses ${ACCESS}</p><p style="margin-top:8px"><button class="btn alt" data-a="copy" data-v="${k}">Salin sitasi</button></p></article>`).join('');
+}
+};
+/* opsi latihan: temuan aturan + pengecoh, urutan tetap per kasus */
+function options(c){
+ const list=analyze(casePatient(c)).map(r=>({text:r.title,rule:r.id})).concat(c.wrong.map(t=>({text:t,rule:null})));
+ const h=s=>[...s].reduce((a,ch)=>(a*31+ch.charCodeAt(0))%9973,7);
+ return list.sort((a,b)=>h(c.id+a.text)-h(c.id+b.text));
+}
+function freeOut(){
+ const n=v=>v===''?null:Number(v);
+ const p=patient(free.meds,{age:n(free.age),egfr:n(free.egfr)});
+ const covered=new Set(['paracetamol','flu','meloxicam','simvastatin']);
+ const uncheck=Object.keys(free.meds).filter(i=>!covered.has(i)).map(medName);
+ const under=free.age!==''&&Number(free.age)<18?'<div class="note warn">Aturan disusun untuk skenario dewasa. Untuk usia di bawah 18 tahun semua hasil perlu diverifikasi.</div>':'';
+ return under+results(p)+(uncheck.length?`<div class="note warn"><b>Batas dosis tidak diperiksa</b> untuk: ${uncheck.join(', ')}. Perlu diverifikasi.</div>`:'')+(p.apap()?`<div class="note">Total paracetamol terhitung: <b>${p.apap().toLocaleString('id-ID')} mg/hari</b>.</div>`:'');
+}
+
+/* ===== 8. ROUTER & EVENT ===== */
+function route(){
+ const h=location.hash.slice(1)||'dashboard';
+ let [page,arg]=h.split('-');
+ if(page==='ref'){page='referensi'}
+ if(!V[page]){page='dashboard';arg=undefined}
+ return [page,arg];
+}
+function render(top){
+ const [page,arg]=route();
+ app.innerHTML=V[page](arg);
+ document.querySelectorAll('#nav a').forEach(a=>{const on=a.dataset.p===page;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+ if(top){window.scrollTo(0,0);if(page==='referensi'&&arg){const el=$('x-'+arg);if(el)el.scrollIntoView()}}
+}
+const today=()=>new Date().toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const go=h=>{if(location.hash==='#'+h)render(true);else location.hash=h};
+
+app.addEventListener('click',e=>{
+ const t=e.target.closest('button[data-a]');if(!t)return;
+ const a=t.dataset.a,v=t.dataset.v;
+ if(a==='reset'){if(!ui.confirmReset){ui.confirmReset=true}else{S={cases:{},quiz:[]};ui.checked={};ui.pick={};ui.confirmReset=false;save()}}
+ else if(a==='lv')ui.lv=v;
+ else if(a==='check'){
+  const c=CASES.find(x=>x.id===v),pick=ui.pick[v]||{},o=options(c);
+  if(!Object.values(pick).some(Boolean)){$('msg').textContent='Pilih minimal satu jawaban dulu.';return}
+  const hits=o.filter((x,i)=>x.rule&&pick[i]).map(x=>x.rule),wrong=o.filter((x,i)=>!x.rule&&pick[i]).length,total=o.filter(x=>x.rule).length;
+  S.cases[v]={score:pct(Math.max(0,hits.length-wrong),total),hits,date:today()};ui.checked[v]=true;save();
+ }
+ else if(a==='retry'){delete ui.checked[v];delete ui.pick[v]}
+ else if(a==='open-an'){ui.mode='case';ui.caseId=v;return go('analisis')}
+ else if(a==='open-ex'){ui.exp={c:v,r:0};return go('penjelasan')}
+ else if(a==='mode')ui.mode=v;
+ else if(a==='peek')ui.peek=v;
+ else if(a==='run'){
+  if(!Object.keys(free.meds).length){$('msg').textContent='Pilih minimal satu obat.';return}
+  if(Object.values(free.meds).some(m=>!(m.d>0&&m.f>0))){$('msg').textContent='Dosis dan frekuensi harus lebih dari 0.';return}
+  ui.ran=true;render();$('out').scrollIntoView({behavior:'smooth'});return;
+ }
+ else if(a==='clear'){free={meds:{},egfr:'',age:''};ui.ran=false}
+ else if(a==='qstart'){const order=shuffle(QUIZ.map((_,i)=>i));ui.quiz={order,opts:order.map(()=>shuffle([0,1,2,3])),i:0,ans:[],done:false}}
+ else if(a==='ans'){const q=ui.quiz;if(q.ans[q.i])return;q.ans[q.i]={q:q.order[q.i],c:Number(v),ok:v==='0'}}
+ else if(a==='qnext'){const q=ui.quiz;if(q.i+1<QUIZ.length)q.i++;else{q.done=true;S.quiz.push({score:pct(q.ans.filter(x=>x.ok).length,QUIZ.length),date:today()});S.quiz=S.quiz.slice(-20);save()}render(true);return}
+ else if(a==='copy'){
+  const r=REFS[v],text=`${r.org}. ${r.title}. ${r.date}. ${r.url} (diakses ${ACCESS}).`;
+  const fail=()=>{t.textContent='Gagal menyalin; salin manual dari kartu'};
+  try{navigator.clipboard.writeText(text).then(()=>{t.textContent='Tersalin ✓'},fail)}catch(err){fail()}
+  return;
+ }
+ render();
+});
+app.addEventListener('change',e=>{
+ const t=e.target,a=t.dataset.a,v=t.dataset.v;
+ if(a==='pick'){(ui.pick[t.dataset.c]=ui.pick[t.dataset.c]||{})[t.dataset.i]=t.checked}
+ else if(a==='case'){ui.caseId=t.value;render()}
+ else if(a==='ec'){ui.exp={c:t.value,r:0};render()}
+ else if(a==='er'){ui.exp.r=Number(t.value);render()}
+ else if(a==='drug'){
+  if(t.checked)free.meds[v]={d:DRUGS[v].d,f:DRUGS[v].f};else delete free.meds[v];
+  t.closest('.drug').querySelectorAll('input[type=number]').forEach(i=>{i.disabled=!t.checked;i.value=DRUGS[v][i.dataset.a]});
+  stale();
+ }
+});
+app.addEventListener('input',e=>{
+ const t=e.target,a=t.dataset.a,v=t.dataset.v;
+ if((a==='d'||a==='f')&&free.meds[v]){free.meds[v][a]=Number(t.value);stale()}
+ else if(a==='age'||a==='egfr'){free[a]=t.value;stale()}
+});
+/* hasil lama disembunyikan bila input berubah */
+function stale(){ui.ran=false;const o=$('out');if(o)o.innerHTML=''}
+window.addEventListener('hashchange',()=>{ui.confirmReset=false;render(true)});
+/* pertahankan isian saat halaman diperbarui di hosting */
+window.claude?.hot?.snapshot(()=>({free,ui}));
+const boot=d=>{if(d?.free)free=d.free;if(d?.ui)ui=d.ui;render(true)};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+</script>
+</body>
+</html>
